@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Client Dashboard</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: #f4f7fb;
+      color: #333;
+    }
+
+    /* HEADER */
+    header {
+      background: linear-gradient(to right, #005eff, #4facfe);
+      color: white;
+      padding: 20px 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    header h2 {
+      margin: 0;
+    }
+
+    header button {
+      background: white;
+      color: #005eff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    /* WELCOME */
+    .welcome {
+      padding: 20px 30px;
+      font-size: 18px;
+      font-weight: bold;
+    }
+
+    /* ACTION BUTTONS */
+    .actions {
+      padding: 0 30px 20px;
+      display: flex;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+
+    .actions button {
+      padding: 10px 18px;
+      background: #005eff;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    /* GALLERY */
+    .gallery-title {
+      padding: 10px 30px;
+      color: #005eff;
+    }
+
+    #gallery {
+      padding: 20px 30px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+    }
+
+    .media-card {
+      background: white;
+      border-radius: 12px;
+      padding: 12px;
+      box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+      transition: transform 0.3s;
+      text-align: center;
+    }
+
+    .media-card:hover {
+      transform: translateY(-6px);
+    }
+
+    .media-card img,
+    .media-card video {
+      width: 100%;
+      border-radius: 8px;
+    }
+
+    .media-card p {
+      font-size: 14px;
+      margin: 8px 0;
+    }
+
+    .media-card a {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 6px 14px;
+      background: #005eff;
+      color: white;
+      text-decoration: none;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+
+    /* EMPTY STATE */
+    .empty {
+      padding: 30px;
+      text-align: center;
+      color: #777;
+    }
+
+    footer {
+      margin-top: 40px;
+      text-align: center;
+      padding: 15px;
+      background: #005eff;
+      color: white;
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <h2>🔐 Client Dashboard</h2>
+  <button onclick="logout()">Logout</button>
+</header>
+
+<div class="welcome" id="welcome"></div>
+
+<div class="actions">
+  <button onclick="openOrders()">📦 My Orders</button>
+  <button onclick="openBooking()">📸 Book Photographer</button>
+</div>
+
+<h3 class="gallery-title">📁 My Private Gallery</h3>
+
+<div id="gallery"></div>
+
+<div class="empty" id="emptyMsg" style="display:none;">
+  No files uploaded yet. Your photographer will upload soon 📸
+</div>
+
+<footer>
+  © 2025 Cloud Shoot – Client Portal
+</footer>
+
+<script>
+let user = localStorage.getItem("loggedInUser");
+
+if (!user) {
+  alert("Please login first");
+  window.location.href = "index.html";
+}
+
+document.getElementById("welcome").innerText =
+  "Welcome, " + user + " 👋";
+
+let gallery = document.getElementById("gallery");
+let files =
+  JSON.parse(localStorage.getItem("gallery_" + user)) || [];
+
+if (files.length === 0) {
+  document.getElementById("emptyMsg").style.display = "block";
+}
+
+files.forEach(file => displayFile(file));
+
+function displayFile(file) {
+  let div = document.createElement("div");
+  div.className = "media-card";
+
+  let media = "";
+
+  if (file.type.startsWith("image")) {
+    media = `<img src="${file.data}">`;
+  } else {
+    media = `<video controls>
+               <source src="${file.data}">
+             </video>`;
+  }
+
+  div.innerHTML = `
+    ${media}
+    <p>${file.name}</p>
+    <a href="${file.data}" download="${file.name}">⬇ Download</a>
+  `;
+
+  gallery.appendChild(div);
+}
+
+function logout() {
+  localStorage.removeItem("loggedInUser");
+  window.location.href = "index.html";
+}
+
+function openOrders() {
+  window.location.href = "orders.html";
+}
+
+function openBooking() {
+  window.location.href = "book-photographer.html";
+}
+</script>
+
+</body>
+</html>

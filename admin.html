@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin Panel – Cloud Shoot</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f7fb;
+      margin: 0;
+      padding: 0;
+    }
+
+    .box {
+      background: white;
+      width: 350px;
+      margin: 120px auto;
+      padding: 25px;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+      text-align: center;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px;
+      margin: 8px 0;
+    }
+
+    button {
+      background: #005eff;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 5px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    #uploadSection {
+      display: none;
+      width: 400px;
+      margin: 40px auto;
+      background: white;
+      padding: 25px;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    }
+  </style>
+</head>
+<body>
+<hr>
+<h3>📦 Deliver Order</h3>
+
+<input type="text" id="orderClient"
+placeholder="Client Username">
+
+<input type="text" id="orderName"
+placeholder="Order Name (Wedding Shoot)">
+
+<button onclick="deliverOrder()">Mark as Delivered</button>
+
+<p id="orderMsg"></p>
+
+<!-- 🔐 ADMIN LOGIN -->
+<div class="box" id="loginBox">
+  <h2>👨‍💼 Admin Login</h2>
+
+  <input type="text" id="adminUser" placeholder="Admin Username">
+  <input type="password" id="adminPass" placeholder="Admin Password">
+
+  <button onclick="adminLogin()">Login</button>
+
+  <p id="msg" style="color:red;"></p>
+</div>
+
+<!-- ⬆️ ADMIN UPLOAD SECTION -->
+<div id="uploadSection">
+  <h2>📤 Upload Client Photos / Videos</h2>
+
+  <input type="text" id="clientUser"
+    placeholder="Client Username">
+
+  <input type="file" id="fileInput"
+    accept="image/*,video/*">
+
+  <button onclick="uploadFile()">Upload</button>
+  <button onclick="logout()">Logout</button>
+
+  <p id="uploadMsg"></p>
+</div>
+
+<script>
+function deliverOrder() {
+  let client = orderClient.value;
+  let order = orderName.value;
+
+  if (!client || !order) {
+    orderMsg.style.color = "red";
+    orderMsg.innerText = "Enter client & order name";
+    return;
+  }
+
+  let orders =
+    JSON.parse(localStorage.getItem("orders_" + client)) || [];
+
+  orders.push({
+    orderName: order,
+    status: "Delivered",
+    date: new Date().toLocaleDateString()
+  });
+
+  localStorage.setItem(
+    "orders_" + client,
+    JSON.stringify(orders)
+  );
+
+  orderMsg.style.color = "green";
+  orderMsg.innerText =
+    "Order delivered to " + client;
+}
+</script>
+<script>
+/* 🔐 ADMIN CREDENTIALS */
+const ADMIN_ID = "admin";
+const ADMIN_PASS = "admin123";
+
+function adminLogin() {
+  let user = document.getElementById("adminUser").value;
+  let pass = document.getElementById("adminPass").value;
+
+  if (user === ADMIN_ID && pass === ADMIN_PASS) {
+    document.getElementById("loginBox").style.display = "none";
+    document.getElementById("uploadSection").style.display = "block";
+
+    // 🔔 Check for new orders
+    checkNotifications();
+  } else {
+    document.getElementById("msg").innerText =
+      "Invalid Admin Credentials";
+  }
+}
+
+function uploadFile() {
+  let client = document.getElementById("clientUser").value;
+  let fileInput = document.getElementById("fileInput");
+  let file = fileInput.files[0];
+
+  if (!client || !file) {
+    uploadMsg.style.color = "red";
+    uploadMsg.innerText = "Enter client username and select file";
+    return;
+  }
+
+  let reader = new FileReader();
+  reader.onload = function(e) {
+    let data = {
+      name: file.name,
+      type: file.type,
+      data: e.target.result
+    };
+
+    let key = "gallery_" + client;
+    let gallery =
+      JSON.parse(localStorage.getItem(key)) || [];
+
+    gallery.push(data);
+    localStorage.setItem(key, JSON.stringify(gallery));
+
+    uploadMsg.style.color = "green";
+    uploadMsg.innerText =
+      "File uploaded successfully for " + client;
+
+    fileInput.value = "";
+  };
+
+  reader.readAsDataURL(file);
+}
+
+function logout() {
+  window.location.href = "index.html";
+}
+</script>
+<script>
+function checkNotifications() {
+  let notify = localStorage.getItem("newOrderNotification");
+
+  if (notify === "true") {
+    alert("🔔 New client booking received!");
+
+    // Reset notification after showing
+    localStorage.setItem("newOrderNotification", "false");
+  }
+}
+</script>
+
+</body>
+</html>

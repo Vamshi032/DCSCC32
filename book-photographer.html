@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Book Photographer</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f7fb;
+      padding: 30px;
+    }
+
+    .container {
+      max-width: 500px;
+      margin: auto;
+      background: white;
+      padding: 25px;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    }
+
+    h2 {
+      text-align: center;
+      color: #005eff;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px;
+      margin: 8px 0;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+
+    button {
+      width: 100%;
+      padding: 10px;
+      background: #005eff;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    #msg {
+      margin-top: 10px;
+      text-align: center;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h2>📸 Book Photographer</h2>
+
+  <input type="text" id="clientName" placeholder="Your Full Name">
+  <input type="tel" id="mobile" placeholder="Mobile Number">
+  <input type="text" id="location" placeholder="Event Location">
+
+  <select id="shootType">
+    <option value="">Select Shoot Type</option>
+    <option>Wedding</option>
+    <option>Birthday</option>
+    <option>Engagement</option>
+    <option>Pre-Wedding</option>
+    <option>Baby Shoot</option>
+    <option>Corporate Event</option>
+  </select>
+
+  <select id="package">
+    <option value="">Select Package</option>
+    <option>Basic Package</option>
+    <option>Standard Package</option>
+    <option>Premium Package</option>
+  </select>
+
+  <input type="date" id="shootDate">
+  <input type="time" id="shootTime">
+
+  <textarea id="requirements"
+    placeholder="Additional Requirements (Optional)"></textarea>
+
+ <button onclick="bookPhotographer()">Confirm Booking</button>
+  <p id="msg"></p>
+</div>
+
+<script>
+let user = localStorage.getItem("loggedInUser");
+
+if (!user) {
+  alert("Please login first");
+  window.location.href = "index.html";
+}
+
+function bookPhotographer() {
+
+  // ✅ SAFELY GET ELEMENTS
+  let name = document.getElementById("clientName").value.trim();
+  let mob = document.getElementById("mobile").value.trim();
+  let loc = document.getElementById("location").value.trim();
+  let type = document.getElementById("shootType").value;
+  let pkg = document.getElementById("package").value;
+  let date = document.getElementById("shootDate").value;
+  let time = document.getElementById("shootTime").value;
+  let req = document.getElementById("requirements").value.trim();
+  let msg = document.getElementById("msg");
+
+  // ✅ VALIDATION
+  if (
+    name === "" ||
+    mob === "" ||
+    loc === "" ||
+    type === "" ||
+    pkg === "" ||
+    date === "" ||
+    time === ""
+  ) {
+    msg.style.color = "red";
+    msg.innerText = "Please fill all required fields";
+    return;
+  }
+
+  // ✅ CREATE ORDER OBJECT
+  let order = {
+    clientUsername: user,
+    clientName: name,
+    mobile: mob,
+    location: loc,
+    shootType: type,
+    package: pkg,
+    date: date,
+    time: time,
+    requirements: req,
+    status: "Pending"
+  };
+
+  // ✅ SAVE BOOKING
+  let bookings = JSON.parse(localStorage.getItem("bookings")) || [];
+  bookings.push(order);
+  localStorage.setItem("bookings", JSON.stringify(bookings));
+
+  // 🔔 ADMIN NOTIFICATION
+  localStorage.setItem("newOrderNotification", "true");
+
+  // ✅ SUCCESS MESSAGE
+  msg.style.color = "green";
+  msg.innerText = "Booking confirmed successfully!";
+
+  // ✅ REDIRECT
+  setTimeout(() => {
+    window.location.href = "dashboard.html";
+  }, 1500);
+}
+</script>
+</body>
+</html>
